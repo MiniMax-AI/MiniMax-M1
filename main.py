@@ -78,7 +78,12 @@ def main():
         tokenize=False,
         add_generation_prompt=True
     )
-    device = "cuda" if torch.cuda.is_available() else "cpu"
+    if torch.cuda.is_available():
+        device = "cuda"
+    elif torch.npu.is_available():
+        device = "npu"
+    else:
+        device = "cpu"
     model_inputs = tokenizer(text, return_tensors="pt").to(device)
     quantized_model = AutoModelForCausalLM.from_pretrained(
         model_id,
